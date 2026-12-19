@@ -1,0 +1,72 @@
+{
+  "database": "stockcast",
+  "collections": [
+    "forecasts",
+    "model_runs",
+    "sales"
+  ],
+  "counts": {
+    "sales": 8760,
+    "forecasts": 1728,
+    "model_runs": 1
+  },
+  "indexes": {
+    "sales": [
+      "_id_",
+      "idx_store_category_date",
+      "idx_sale_date"
+    ],
+    "forecasts": [
+      "_id_",
+      "idx_forecast_run_date",
+      "idx_forecast_run_store_category_date"
+    ],
+    "model_runs": [
+      "_id_",
+      "uq_forecast_run"
+    ]
+  },
+  "sales_per_store": [
+    {
+      "_id": "S1",
+      "rows": 2920,
+      "total_units": 132447
+    },
+    {
+      "_id": "S2",
+      "rows": 2920,
+      "total_units": 116996
+    },
+    {
+      "_id": "S3",
+      "rows": 2920,
+      "total_units": 104516
+    }
+  ],
+  "sample_sale": {
+    "date": "2025-01-01 00:00:00",
+    "store_id": "S1",
+    "store_name": "Istanbul",
+    "category": "Beverages",
+    "units_sold": 38,
+    "unit_price": 2.88,
+    "promotion": false
+  },
+  "sample_forecast": {
+    "run_id": "fc_20261220T193146Z",
+    "date": "2026-12-31 00:00:00",
+    "store_id": "S1",
+    "category": "Bakery",
+    "actual_units": 35,
+    "predicted_units": 35.73,
+    "abs_error": 0.73,
+    "pct_error": 2.08
+  },
+  "run_metrics": {
+    "rmse": 3.0118,
+    "mae": 2.2365,
+    "r2": 0.9022,
+    "mape_percent": 5.5
+  },
+  "cutoff_date": "2026-08-10"
+}

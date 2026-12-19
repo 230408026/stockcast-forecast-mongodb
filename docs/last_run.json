@@ -1,0 +1,154 @@
+{
+  "run_id": "fc_20261220T193146Z",
+  "metrics": {
+    "rmse": 3.0118,
+    "mae": 2.2365,
+    "r2": 0.9022,
+    "mape_percent": 5.5
+  },
+  "cutoff_date": "2026-08-10",
+  "raw_rows": 8760,
+  "feature_rows": 8592,
+  "train_size": 6864,
+  "test_size": 1728,
+  "feature_importances": {
+    "rolling_7_mean": 0.403,
+    "lag_7": 0.2525,
+    "lag_14": 0.1844,
+    "promotion": 0.0888,
+    "day_of_week": 0.0278,
+    "is_weekend": 0.0258,
+    "day_of_year": 0.0073,
+    "category_Beverages": 0.0055,
+    "unit_price": 0.0019,
+    "store_id_S1": 0.0014,
+    "month": 0.0009,
+    "store_id_S3": 0.0004,
+    "category_Bakery": 0.0002,
+    "category_Snacks": 0.0001,
+    "category_Dairy": 0.0,
+    "store_id_S2": 0.0
+  },
+  "recent_forecasts": [
+    {
+      "run_id": "fc_20261220T193146Z",
+      "date": "2026-12-31",
+      "store_id": "S1",
+      "category": "Bakery",
+      "actual_units": 35,
+      "predicted_units": 35.73,
+      "abs_error": 0.73,
+      "pct_error": 2.08
+    },
+    {
+      "run_id": "fc_20261220T193146Z",
+      "date": "2026-12-31",
+      "store_id": "S1",
+      "category": "Beverages",
+      "actual_units": 60,
+      "predicted_units": 57.67,
+      "abs_error": 2.33,
+      "pct_error": 3.88
+    },
+    {
+      "run_id": "fc_20261220T193146Z",
+      "date": "2026-12-31",
+      "store_id": "S1",
+      "category": "Dairy",
+      "actual_units": 41,
+      "predicted_units": 40.06,
+      "abs_error": 0.94,
+      "pct_error": 2.29
+    },
+    {
+      "run_id": "fc_20261220T193146Z",
+      "date": "2026-12-31",
+      "store_id": "S1",
+      "category": "Snacks",
+      "actual_units": 40,
+      "predicted_units": 38.25,
+      "abs_error": 1.75,
+      "pct_error": 4.38
+    },
+    {
+      "run_id": "fc_20261220T193146Z",
+      "date": "2026-12-31",
+      "store_id": "S2",
+      "category": "Bakery",
+      "actual_units": 35,
+      "predicted_units": 32.29,
+      "abs_error": 2.71,
+      "pct_error": 7.73
+    },
+    {
+      "run_id": "fc_20261220T193146Z",
+      "date": "2026-12-31",
+      "store_id": "S2",
+      "category": "Beverages",
+      "actual_units": 44,
+      "predicted_units": 42.44,
+      "abs_error": 1.56,
+      "pct_error": 3.55
+    },
+    {
+      "run_id": "fc_20261220T193146Z",
+      "date": "2026-12-31",
+      "store_id": "S2",
+      "category": "Dairy",
+      "actual_units": 41,
+      "predicted_units": 46.13,
+      "abs_error": 5.13,
+      "pct_error": 12.52
+    },
+    {
+      "run_id": "fc_20261220T193146Z",
+      "date": "2026-12-31",
+      "store_id": "S2",
+      "category": "Snacks",
+      "actual_units": 32,
+      "predicted_units": 32.45,
+      "abs_error": 0.45,
+      "pct_error": 1.42
+    },
+    {
+      "run_id": "fc_20261220T193146Z",
+      "date": "2026-12-31",
+      "store_id": "S3",
+      "category": "Bakery",
+      "actual_units": 38,
+      "predicted_units": 34.38,
+      "abs_error": 3.62,
+      "pct_error": 9.52
+    },
+    {
+      "run_id": "fc_20261220T193146Z",
+      "date": "2026-12-31",
+      "store_id": "S3",
+      "category": "Beverages",
+      "actual_units": 39,
+      "predicted_units": 38.17,
+      "abs_error": 0.83,
+      "pct_error": 2.13
+    },
+    {
+      "run_id": "fc_20261220T193146Z",
+      "date": "2026-12-31",
+      "store_id": "S3",
+      "category": "Dairy",
+      "actual_units": 34,
+      "predicted_units": 31.28,
+      "abs_error": 2.72,
+      "pct_error": 8.01
+    },
+    {
+      "run_id": "fc_20261220T193146Z",
+      "date": "2026-12-31",
+      "store_id": "S3",
+      "category": "Snacks",
+      "actual_units": 28,
+      "predicted_units": 29.57,
+      "abs_error": 1.57,
+      "pct_error": 5.6
+    }
+  ]
+}
