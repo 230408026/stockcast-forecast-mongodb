@@ -76,7 +76,7 @@ li {{ margin: 2px 0; }}
 </style></head><body>
 
 <section class="cover">
-  <div class="kicker">CMP307 Database Management Systems &middot; 2026&ndash;2027 Fall</div>
+  <div class="kicker">CMP307 &middot; Database Management Systems &middot; Fall 2026</div>
   <div class="line"></div>
   <h1>StockCast: Daily Retail Demand Forecasting with MongoDB and Gradient Boosting</h1>
   <div class="sub">A time-series regression project with a two-way database&ndash;model data flow</div>
@@ -87,7 +87,7 @@ li {{ margin: 2px 0; }}
     <div><b>Scenario</b> Sales and time-series forecasting</div>
     <div><b>Date</b> 20 December 2026</div>
   </div>
-  <div class="bottom">Project report &middot; Repository: stockcast-forecast-mongodb &middot; Companion artifacts: architecture diagram, dashboard screenshot, source code and Medium article draft</div>
+  <div class="bottom">CMP307 final project &middot; Taylan Emre Timur &middot; December 2026 &middot; Repository: stockcast-forecast-mongodb</div>
 </section>
 
 <section class="abstract-page">
@@ -97,21 +97,21 @@ li {{ margin: 2px 0; }}
     <p>On the test period the model obtained RMSE {m['rmse']:.4f}, MAE {m['mae']:.4f}, R&sup2; {m['r2']:.4f} and MAPE {m['mape_percent']:.2f}%. All 1,728 test predictions were written back into the <code>forecasts</code> collection, while parameters, metrics and feature importances were stored in <code>model_runs</code>. A read-only dashboard on port 8061 displays the latest run and recent forecasts from the database. A range-query benchmark on the <code>sales</code> collection took {bench['indexed_avg_ms']} ms with the <code>{{store_id, category, date}}</code> compound index and {bench['unindexed_avg_ms']} ms without it, a {bench['speedup']}x difference. The results confirm that the database and the forecasting model can operate as one integrated system and that document structure and indexing have a measurable effect on access time.</p>
   </div>
   <div class="keywords"><b>Keywords:</b> MongoDB, time-series forecasting, retail demand, Gradient Boosting, lag features, PyMongo, database&ndash;ML integration, compound index</div>
-  <div class="callout"><b>Report map:</b> 1 Introduction &middot; 2 System Architecture &middot; 3 Database Design &middot; 4 Implementation and Setup &middot; 5 Results and Evaluation &middot; 6 Conclusion and Evaluation &middot; 7 References</div>
+  <div class="callout"><b>In this report:</b> 1 Background and Problem Definition &middot; 2 Solution Architecture &middot; 3 Data Model and MongoDB Collections &middot; 4 Building and Running StockCast &middot; 5 Evaluation of Forecasts &middot; 6 Discussion and Future Work &middot; 7 References</div>
 </section>
 
-<h2>1. Introduction</h2>
+<h2>1. Background and Problem Definition</h2>
 <p>Retail chains decide how much stock to send to each store every day. Overstocking ties up cash and increases waste for perishable categories, while understocking causes empty shelves and lost sales. A useful forecasting system therefore has to connect historical sales records with a model that can estimate tomorrow's demand per store and product category. In most student projects the data is exported to a CSV file, modelled in a notebook and printed on screen. This project deliberately avoids that separation. The sales records live in MongoDB, the model reads them through the database driver, and its predictions are inserted back into MongoDB so that a separate application can display them.</p>
 <p>MongoDB is a suitable store for this workload for three reasons. First, a daily sales observation is a small, self-contained document with a date, store, category, price, promotion flag and units sold; loading 8,760 such documents is simple and needs no joins. Second, dates are native BSON Date values, so range filters and sorting on a time window run directly on the server. Third, retail analytics commonly grows by adding stores, categories or new attributes (weather, holidays, loyalty events); the document model accepts new fields without a migration of existing rows. MongoDB is used in retail, logistics and IoT platforms where event data and operational dashboards read the same collections (MongoDB, 2026). The deployment in this report is a single local node, but the collection layout and indexes remain valid in a replica set or sharded cluster.</p>
 <h3>1.1 Theoretical background</h3>
 <p>A time-series regression model cannot use only the calendar date to predict demand. The informative signal comes from recent observations of the same series. For each store&ndash;category pair, StockCast creates <code>lag_7</code> (sales seven days earlier), <code>lag_14</code> (fourteen days earlier) and <code>rolling_7_mean</code> (the mean of the previous seven days, shifted by one day so the current target is never used as an input). Calendar fields (day of week, month, day of year, weekend flag), promotion status and unit price complete the feature vector. These lag and window features turn a single time series into a supervised table suitable for regression (Hyndman &amp; Athanasopoulos, 2021).</p>
 <p>Gradient Boosting builds an additive model of shallow decision trees. At each stage a new tree is fitted to the negative gradient of the loss function with respect to the current prediction; for squared error this is simply the residual. Shrinkage (learning rate) scales each tree before it is added, which trades a larger number of trees for lower variance (Friedman, 2001). In this project <code>GradientBoostingRegressor</code> from scikit-learn is trained with 300 trees, learning rate 0.06 and maximum depth 3 (Pedregosa et al., 2011). The model is evaluated with root mean squared error (RMSE), mean absolute error (MAE), coefficient of determination (R&sup2;) and mean absolute percentage error (MAPE). RMSE penalises large misses more strongly, MAE expresses the average error in units sold, R&sup2; compares the model with predicting the mean, and MAPE gives a scale-free percentage.</p>
 
-<h2>2. System Architecture</h2>
+<h2>2. Solution Architecture</h2>
 <p>StockCast is a single-machine system with four logical parts: the CSV data source, the feature builder and forecasting model, the MongoDB database, and the read-only forecast dashboard. Figure 1 shows how data moves between them.</p>
 <div class="figure">
   <img src="architecture.png" alt="StockCast architecture diagram">
-  <div class="caption">Figure 1. StockCast system architecture: sales data is loaded into MongoDB, read back for feature construction and training, and the test predictions are written to the forecasts collection for the dashboard.</div>
+  <div class="caption">Figure 1. StockCast flow diagram: ingestion into MongoDB (top), feature engineering and Gradient Boosting (middle), and forecast storage plus dashboard serving (bottom).</div>
 </div>
 <p>The components are implemented as follows:</p>
 <ul>
@@ -122,7 +122,7 @@ li {{ margin: 2px 0; }}
 </ul>
 <p>The system is single-machine, not distributed. The browser or a curl client communicates with the dashboard over HTTP/1.1, while the dashboard and pipeline talk to MongoDB over the wire protocol. The architecture is two-way between the model pipeline and the database: the model pulls training rows from <code>sales</code> and pushes its outputs to <code>forecasts</code> and <code>model_runs</code>. The dashboard has a one-way read path from <code>forecasts</code>, <code>model_runs</code> and an aggregation over the test forecasts. No CSV file is read by the dashboard or during training.</p>
 
-<h2>3. Database Design</h2>
+<h2>3. Data Model and MongoDB Collections</h2>
 <p>The <code>stockcast</code> database contains three collections: <code>sales</code> for observations, <code>forecasts</code> for model outputs, and <code>model_runs</code> for run-level evaluation and configuration. Raw observations and derived outputs are separated because they have different life cycles: sales records are append-mostly historical facts, while forecasts are recreated for every model run.</p>
 <h3>3.1 Collection <code>sales</code></h3>
 <table>
@@ -169,7 +169,7 @@ li {{ margin: 2px 0; }}
 </table>
 <p>The index order matches the equality&ndash;equality&ndash;range pattern of the main access path: <code>store_id</code> and <code>category</code> are exact matches and <code>date</code> is a range. Because <code>date</code> is last, the index entries for one series are already sorted by date, so MongoDB can return a date window without an in-memory sort. The raw observations and the forecasts are connected through <code>(run_id, store_id, category, date)</code> values rather than DBRef objects; this keeps documents portable for analytics exports, but the application must write both collections consistently. The pipeline writes forecasts and metadata together in one run and <code>src/queries.py</code> checks the counts.</p>
 
-<h2>4. Implementation and Setup</h2>
+<h2>4. Building and Running StockCast</h2>
 <h3>4.1 Software and environment</h3>
 <table>
 <tr><th>Component</th><th>Value</th></tr>
@@ -224,7 +224,7 @@ store_stats = list(db.forecasts.aggregate([
 {store_rows}
 </table>
 
-<h2>5. Results and Evaluation</h2>
+<h2>5. Evaluation of Forecasts</h2>
 <h3>5.1 Forecast accuracy</h3>
 <div class="cards">
   <div class="metric"><div class="n">{m['rmse']:.2f}</div><div class="l">RMSE (units)</div></div>
@@ -246,8 +246,9 @@ store_stats = list(db.forecasts.aggregate([
 <p>The table lists the most recent forecasts returned by the dashboard query. The values in the table are read from the <code>forecasts</code> collection, not embedded in the HTML template.</p>
 <div class="figure narrow">
   <img src="dashboard.png" alt="StockCast dashboard">
-  <div class="caption">Figure 2. StockCast dashboard (<code>src/app.py</code>) reading run metrics, recent forecasts and store-level error aggregations from MongoDB on each request.</div>
+  <div class="caption">Figure 2. StockCast dashboard (<code>src/app.py</code>): a sidebar with run metrics and store filter, an actual-vs-predicted demand chart built from a MongoDB aggregation, a store breakdown, recent forecasts and feature importance.</div>
 </div>
+<p>The dashboard was laid out around the <code>forecasts</code> collection rather than around static cards. The left sidebar shows the latest run's metrics and links for filtering by store (<code>/?store=S1</code>, <code>S2</code> or <code>S3</code>). The main panel draws an inline SVG chart from a daily aggregation of actual and predicted units over the last 14 test dates; beside it, a store breakdown compares mean demand and mean absolute error for S1, S2 and S3. The lower row lists the ten most recent forecast documents and the top feature importances stored in <code>model_runs</code>. Filtering by store re-runs the same queries with an added <code>store_id</code> condition, so every number and line on the page comes from MongoDB.</p>
 
 <h3>5.3 Effect of the document model and indexes</h3>
 <p>To quantify the database design effect, <code>src/benchmark.py</code> timed a representative time-series query 100 times: <code>store_id = S1</code>, <code>category = Beverages</code>, <code>date</code> between 1 August 2026 and 31 December 2026, sorted by <code>date</code> and limited to 120 rows. The filter matches 153 of the 8,760 sales documents.</p>
@@ -259,7 +260,7 @@ store_stats = list(db.forecasts.aggregate([
 <p>The compound index makes the query roughly {bench['speedup']:.1f} times faster even on a single local machine with 8,760 documents. More importantly, the index keys are ordered by store, category and date, so the range scan visits only the relevant series and returns rows in date order; the unindexed query must inspect every sales document and discard the ones outside the selected series and window. As the number of stores and years grows, the scan cost grows with total historical rows while the indexed cost grows mainly with the requested window.</p>
 <p>The document structure affects the machine-learning side as well. One sales record per document converts directly into a pandas row without joins, and the same collection feeds both feature building and aggregate analytics. The cost is that building lag features requires reading the whole ordered series and grouping it by store and category in application memory rather than in a single SQL window function. A relational schema with a <code>sales</code> table and a composite primary key <code>(store_id, category, sale_date)</code> would store the same data in a more rigid structure and could compute some rolling aggregates with window functions, but it would still need a separate table for forecasts and metadata. MongoDB's document model keeps the forecast documents and nested run metadata simple, while the compound index restores efficient time-window access for a single series. Embedding all 730 daily values for a series in one array document was rejected because it would make date filtering and partial updates harder and would force the dashboard to unpack large arrays.</p>
 
-<h2>6. Conclusion and Evaluation</h2>
+<h2>6. Discussion and Future Work</h2>
 <p>StockCast implements a complete two-way integration between MongoDB and a Gradient Boosting forecaster. The database holds 8,760 raw sales observations, the pipeline reads them directly through PyMongo, computes time-series features, and writes 1,728 test predictions and one run-metadata document back to MongoDB. The model achieved RMSE {m['rmse']:.4f}, MAE {m['mae']:.4f}, R&sup2; {m['r2']:.4f} and MAPE {m['mape_percent']:.2f}% on a chronological hold-out period, and the dashboard displays forecasts and store-level errors from live database queries. The benchmark showed a {bench['speedup']:.2f}x query-time improvement from the compound index on <code>sales</code>.</p>
 <p><b>Strengths.</b> The project uses a clean chronological split, the generated dataset is reproducible with seed 408026, and each run stores its parameters, metrics and feature importances so results can be compared later. The dashboard never reads a CSV file or hard-coded metrics, and the same collection supports both feature extraction and group-by analytics. The architecture also separates the raw <code>sales</code> collection from derived <code>forecasts</code>, so old predictions can be kept per run without corrupting historical observations.</p>
 <p><b>Weaknesses and limitations.</b> The data is synthetic and contains a fairly regular weekly/annual pattern, so real store data with holidays, stock-outs, competitor prices and weather would probably reduce R&sup2;. The model only stores forecasts for the test window with known actuals; it does not yet generate future dates beyond the last observation. A lot of feature engineering is performed in Python after loading the collection, which means the whole history is transferred from MongoDB to the client. Finally, the single-node benchmark measures only one query shape and a small collection.</p>

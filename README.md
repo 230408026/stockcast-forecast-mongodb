@@ -11,8 +11,9 @@
 StockCast is a time-series forecasting project built around a two-way MongoDB–model loop. Daily
 retail sales for three stores and four product categories are stored in MongoDB, read back through
 PyMongo to build lag features, predicted with a Gradient Boosting regressor, and written back to
-the database as forecast documents. A read-only dashboard displays the latest run and recent
-forecasts from live database queries.
+the database as forecast documents. A read-only dashboard with a sidebar metric panel, an
+actual-vs-predicted demand chart, a store filter and live tables displays the latest run from
+MongoDB queries.
 
 ## Architecture
 
@@ -133,8 +134,8 @@ stockcast-forecast-mongodb/
 
 ## Report sections
 
-The 11-page report (`docs/report.pdf`) includes a cover page, abstract, introduction and
-theoretical background, system architecture with diagram, database design with schemas, sample
-documents and index rationale, implementation and setup, results and evaluation (forecast metrics,
-feature importance, dashboard, index benchmark and data-structure discussion), conclusion and
-evaluation, and references.
+The 12-page report (`docs/report.pdf`) includes a cover page, abstract, background and problem
+definition, solution architecture with the three-stage flow diagram, data model and MongoDB
+collection design, building and running StockCast, evaluation of forecasts (accuracy, feature
+importance, dashboard, index benchmark and data-structure discussion), discussion and future work,
+and references.

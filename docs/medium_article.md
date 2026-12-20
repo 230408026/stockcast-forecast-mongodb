@@ -72,8 +72,10 @@ forecast document looks like this:
 }
 ```
 
-The dashboard (`src/app.py`, port 8061) reads the newest run from `model_runs`, shows the 12 most
-recent forecasts and computes store-level error averages with an aggregation pipeline. Nothing in
+The dashboard (`src/app.py`, port 8061) uses a dark sidebar for the run metrics and store filter.
+Its main area draws an actual-vs-predicted line chart from a daily MongoDB aggregation, shows a
+store-level error breakdown, lists the ten most recent forecasts and displays the top feature
+drivers. Choosing a store in the sidebar re-queries `forecasts` with a `store_id` filter. Nothing on
 the page is hard-coded; the values come from MongoDB on each request.
 
 ## Why the index matters

@@ -36,8 +36,9 @@ Target length: about 3–4 minutes. Start MongoDB on `127.0.0.1:27017`
    ```powershell
    python -m src.app
    ```
-   - Open `http://127.0.0.1:8061/`: RMSE / MAE / R² / MAPE cards, recent forecasts table, error by
-     store and feature importance.
+   - Open `http://127.0.0.1:8061/`: left sidebar with RMSE / MAE / R² / MAPE and store filter,
+     actual-vs-predicted line chart, store breakdown, recent forecasts table and top model drivers.
+   - Click `S1` or `S2` in the sidebar to show the filter re-querying MongoDB.
    - Optional: open `http://127.0.0.1:8061/api/forecast` to show the JSON from MongoDB.
    - Mention the three largest features: rolling_7_mean 0.403, lag_7 0.253, lag_14 0.184.
 
