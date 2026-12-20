@@ -1,5 +1,6 @@
-pymongo>=4.10
-pandas>=2.2
-numpy>=1.26
-scikit-learn>=1.5
-joblib>=1.4
+pymongo==4.20.3
+pandas==2.3.3
+numpy==2.5.1
+scikit-learn==1.8.0
+scipy==1.17.1
+joblib==1.5.3

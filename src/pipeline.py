@@ -64,9 +64,9 @@ def add_time_features(frame):
     frame["lag_7"] = grouped["units_sold"].shift(7)
     frame["lag_14"] = grouped["units_sold"].shift(14)
     frame["rolling_7_mean"] = grouped["units_sold"].transform(lambda s: s.shift(1).rolling(7).mean())
-    frame["day_of_week"] = frame["date"].dt.dayofweek
+    frame["day_of_week"] = frame["date"].dt.day_of_week
     frame["month"] = frame["date"].dt.month
-    frame["day_of_year"] = frame["date"].dt.dayofyear
+    frame["day_of_year"] = frame["date"].dt.day_of_year
     frame["is_weekend"] = (frame["day_of_week"] >= 5).astype(int)
     frame = frame.dropna(subset=["lag_7", "lag_14", "rolling_7_mean"]).reset_index(drop=True)
     return frame
